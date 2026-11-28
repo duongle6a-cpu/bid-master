@@ -1,0 +1,1 @@
+{ "name": "bid-master", "version": "1.0.0", "description": "Sàn đấu giá đồ cũ Bid Master (không cần cài thư viện)", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" } }
