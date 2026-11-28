@@ -9,7 +9,9 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
+const FLAT = PUBLIC_DIR === __dirname; // chạy được cả khi các file giao diện nằm ngoài cùng repo
+const FLAT_OK = new Set(['index.html', 'app.js', 'app.css', 'views.js', 'views2.js']);
 const UP_DIR = path.join(DATA_DIR, 'uploads');
 fs.mkdirSync(UP_DIR, { recursive: true });
 
@@ -685,6 +687,7 @@ function serveStatic(req, res, pathname) {
     return fs.readFile(path.join(UP_DIR, id), (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': MIME['.' + id.split('.')[1]] || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' }); res.end(b); });
   }
   let f = pathname === '/' ? '/index.html' : pathname;
+  if (FLAT && !FLAT_OK.has(f.slice(1))) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang'); }
   const full = path.normalize(path.join(PUBLIC_DIR, f));
   if (!full.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (e, b) => {
